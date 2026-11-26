@@ -10,7 +10,7 @@ Redis by the separate loader scripts (see [FuzzMarket](https://github.com/fuzzys
 
 ## Requirements
 
-- Python 3.10 or later
+- Python 3.11 or later (production runs 3.14)
 - PostgreSQL with:
   - the `marketdata` tables (`orders`, `orderset`, `appraisal`, `hubstations`, `"marketRegion"`)
   - the EVE Static Data Export in the `evesde` schema
