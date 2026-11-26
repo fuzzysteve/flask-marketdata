@@ -1,6 +1,7 @@
 """Postgres access. Values are loaded as text, matching what PDO handed the PHP
 site (numeric "4.00", timestamp "2026-09-30 15:07:42"), so JSON output and
 template formatting stay identical."""
+import atexit
 import os
 import threading
 
@@ -62,7 +63,17 @@ def pool():
                                        configure=_configure, kwargs={'row_factory': row_factory},
                                        open=True)
                 _pool_pid = os.getpid()
+                atexit.register(_close_pool, _pool, _pool_pid)
     return _pool
+
+
+def _close_pool(p, pid):
+    # Close explicitly at exit: left to its __del__, the pool joins its worker
+    # threads during interpreter shutdown, which Python 3.14 refuses with a
+    # PythonFinalizationError traceback in the error log. The pid check skips
+    # pools inherited across a fork.
+    if pid == os.getpid():
+        p.close()
 
 
 def fetch_all(sql, params=None):
